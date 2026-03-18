@@ -1,0 +1,132 @@
+-- تحميل Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local CorrectKey = "PROTON-777"
+local EnteredKey = ""
+
+-- نافذة وحدة فقط
+local Window = Rayfield:CreateWindow({
+    Name = "Pro Hub",
+    LoadingTitle = "Loading...",
+    LoadingSubtitle = "by You",
+    ConfigurationSaving = {Enabled = false}
+})
+
+-- ======================
+-- تبويب المفتاح
+-- ======================
+local KeyTab = Window:CreateTab("Key", 4483362458)
+
+KeyTab:CreateInput({
+    Name = "ادخل المفتاح",
+    PlaceholderText = "اكتب الكود",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(value)
+        EnteredKey = value
+    end
+})
+
+KeyTab:CreateButton({
+    Name = "تحقق",
+    Callback = function()
+        if EnteredKey == CorrectKey then
+
+            Rayfield:Notify({
+                Title = "نجح",
+                Content = "تم الفتح",
+                Duration = 3
+            })
+
+            -- ======================
+            -- تبويب الطيران
+            -- ======================
+            local FlyTab = Window:CreateTab("طيران", 4483362458)
+
+            local flying = false
+            local speed = 3
+
+            local player = game.Players.LocalPlayer
+            local char = player.Character or player.CharacterAdded:Wait()
+            local hrp = char:WaitForChild("HumanoidRootPart")
+
+            local bodyVel = Instance.new("BodyVelocity")
+            bodyVel.MaxForce = Vector3.new(1,1,1)*100000
+
+            FlyTab:CreateButton({
+                Name = "تشغيل / ايقاف",
+                Callback = function()
+                    flying = not flying
+                    if flying then
+                        bodyVel.Parent = hrp
+                    else
+                        bodyVel.Parent = nil
+                    end
+                end
+            })
+
+            FlyTab:CreateSlider({
+                Name = "السرعة",
+                Range = {1, 50},
+                Increment = 1,
+                CurrentValue = 3,
+                Callback = function(val)
+                    speed = val
+                end
+            })
+
+            game:GetService("RunService").RenderStepped:Connect(function()
+                if flying then
+                    bodyVel.Velocity = workspace.CurrentCamera.CFrame.LookVector * speed
+                end
+            end)
+
+            -- ======================
+            -- تبويب الطرد
+            -- ======================
+            local KickTab = Window:CreateTab("طرد سيرفر", 4483362458)
+
+            local Players = game:GetService("Players")
+            local targetName = ""
+
+            KickTab:CreateButton({
+                Name = "طرد كل☠️",
+                Callback = function()
+                    for _, plr in pairs(Players:GetPlayers()) do
+                        if plr ~= Players.LocalPlayer and plr.Character then
+                            plr.Character:Destroy()
+                        end
+                    end
+                end
+            })
+
+            KickTab:CreateInput({
+                Name = "اسم اللاعب",
+                PlaceholderText = "اكتب الاسم",
+                RemoveTextAfterFocusLost = false,
+                Callback = function(name)
+                    targetName = name
+                end
+            })
+
+            KickTab:CreateButton({
+                Name = "طرد اللاعب",
+                Callback = function()
+                    for _, plr in pairs(Players:GetPlayers()) do
+                        if string.find(string.lower(plr.Name), string.lower(targetName)) then
+                            if plr ~= Players.LocalPlayer and plr.Character then
+                                plr.Character:Destroy()
+                            end
+                        end
+                    end
+                end
+            })
+
+        else
+            Rayfield:Notify({
+                Title = "خطأ",
+                Content = "المفتاح غلط",
+                Duration = 3
+            })
+        end
+    end
+})
